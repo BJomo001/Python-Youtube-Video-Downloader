@@ -76,3 +76,76 @@ def download_media(url):
                 }
             ]
         })
+    
+    # VIDEO
+    elif choice == "2":
+
+        print("\n========== VIDEO QUALITY ==========")
+        print("1. 360p")
+        print("2. 480p")
+        print("3. 720p")
+        print("4. 1080p")
+        print("5. Best available")
+
+        qualities = {
+            "1": 360,
+            "2": 480,
+            "3": 720,
+            "4": 1080,
+            "5": None
+        }
+
+        quality = input("Select video quality (1-5): ").strip()
+
+        if quality not in qualities:
+            print("Invalid video quality.")
+            return
+
+        height = qualities[quality]
+
+        if height:
+            video_format = (
+                f"bestvideo[height<={height}][ext=mp4]+"
+                f"bestaudio[ext=m4a]/"
+                f"best[height<={height}][ext=mp4]"
+            )
+        else:
+            video_format = "bestvideo+bestaudio/best"
+
+        options.update({
+            "format": video_format,
+            "merge_output_format": "mp4",
+            "postprocessors": [
+                {
+                    "key": "FFmpegMetadata",
+                    "add_metadata": True,
+                },
+                {
+                    "key": "EmbedThumbnail",
+                }
+            ]
+        })
+
+    else:
+        print("Invalid download type.")
+        return
+
+    # DOWNLOAD
+    try:
+        with yt_dlp.YoutubeDL(options) as ydl:
+            info = ydl.extract_info(url, download=True)
+
+            if info:
+                print("\n========== DOWNLOAD COMPLETE ==========")
+                print("Title:", info.get("title"))
+                print("Uploader:", info.get("artist") or info.get("uploader"))
+                print("Duration:", info.get("duration"))
+
+                if choice == "1":
+                    print("Audio Quality:", bitrate, "kbps")
+
+                print("Thumbnail: Embedded")
+                print("Saved to:", download_folder)
+
+    except Exception as e:
+        print("\nDownload failed:", str(e))
