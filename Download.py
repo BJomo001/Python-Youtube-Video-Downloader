@@ -149,3 +149,15 @@ def download_media(url):
 
     except Exception as e:
         print("\nDownload failed:", str(e))
+
+# USER CLI PROMPT
+print("==============================")
+print("   YOUTUBE MEDIA DOWNLOADER")
+print("==============================")
+
+url = input("\nEnter YouTube URL: ").strip()
+
+if url.startswith(("https://", "http://")):
+    download_media(url)
+else:
+    print("Invalid URL.")
